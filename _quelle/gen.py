@@ -1,182 +1,240 @@
-import os, shutil, html
+"""Erzeugt den Website-Entwurf für Amin El Dib.  Aufruf: python3 _quelle/gen.py
+
+Bilder und Buchcover werden nicht kopiert. Sie werden von amineldib.ch geladen,
+über einen HTTPS-Bildproxy (wsrv.nl), weil amineldib.ch selbst kein HTTPS anbietet.
+"""
+import os, shutil
+from html import escape as e
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.dirname(HERE)
 os.makedirs(OUT + "/werk", exist_ok=True)
 shutil.copy(os.path.join(HERE, "style.css"), OUT + "/style.css")
 
-DOCK = "https://dock-basel.ch/images/archiv/amineldib/_archivAusleiheTransform/"
-SERIES = [
- dict(slug="dass-ich-so-traurig-bin", title="dass ich so traurig bin", yr="2023 – 2025", tone="trauer",
-  sub="Großformatige Farbarbeiten",
-  intro=["Der Titel zitiert die zweite Zeile aus Heinrich Heines „Loreley“: „Ich weiß nicht, was soll es bedeuten, dass ich so traurig bin.“ Die Serie ist die jüngste Werkgruppe und kehrt zu einem Ausgangspunkt zurück, mit dem El Dibs Werk 1988 begann: der Auseinandersetzung mit Antonin Artaud.",
-         "Die Arbeiten entstehen als Piezopigmentdrucke im Format 120 × 160 cm. Ihre Größe ist Teil der Aussage. Vor ihnen steht man wie vor einem Raum, nicht wie vor einem Bild."],
-  facts=[("Technik","Piezopigmentdruck"),("Format","120 × 160 cm"),("Entstehung","2023 – 2025")],
-  imgs=[DOCK+"dass-08_2214.jpg", DOCK+"dass-09_2033.jpg"], n=6, portrait=False,
-  quote=None,
-  texts=[], book=None,
-  shows=["2026 · Artaud. Farben. »dass ich so traurig bin«, Antonio Panettas Studio Mitte, Berlin","DOCK Basel, Archiv"]),
- dict(slug="von-der-bruechigkeit-des-seins", title="Von der Brüchigkeit des Seins", yr="2014 – 2016", tone="gips",
-  sub="Gipsabgüsse der Skulpturhalle Basel",
-  intro=["Drei Jahre lang fotografierte Amin El Dib in der Skulpturhalle Basel Gipsabgüsse antiker Skulpturen. Ihn interessiert weniger die Figur als ihre Lage im Raum, der Moment zwischen Depot und Präsentation, die Beschädigung, das Detail.",
-         "Die Skulpturen haben ihr Material und ihren Zweck mehrfach gewechselt: von Bronze und Marmor zu Gips, vom Kultbild zum Studienobjekt. El Dib sieht in dieser Geschichte die Geschichte seines eigenen Mediums gespiegelt."],
-  facts=[("Umfang","41 Bilder"),("Ort","Skulpturhalle Basel"),("Entstehung","2014 – 2016")],
-  imgs=[], n=6, portrait=True,
-  quote=("Jede Kunst ist eine Bearbeitung anderer Kunst, ad infinitum und in schönen Bildern.","sinngemäß nach Rolf Sachsse"),
-  texts=["Rolf Sachsse: Torsi Addito Tempore","Wolfgang Filser: Von Baiae nach Basel und zurück","Isabel Zürcher: Marmor, Gips und Silberkorn"],
-  book="Von der Brüchigkeit des Seins. Wasmuth & Zohlen, 2019. 34 × 35 cm, 88 Seiten. ISBN 978-3-8030-3405-2. Shortlist Deutscher Fotobuchpreis 2020/21",
-  shows=["2016 · Marmor, Gips und Silberkorn, Skulpturhalle Basel"]),
- dict(slug="under-skies-of-blue-and-grey", title="Under Skies of Blue and Grey", yr="2007 – 2014", tone="himmel",
-  sub="Kulturlandschaft",
-  intro=["Über sieben Jahre entstand eine Folge von Landschaftsbildern, die keine unberührte Natur zeigen, sondern Kulturlandschaft: Gegenden, in die der Mensch eingegriffen hat und die er wieder verlassen hat.",
-         "Der Himmel ist dabei mehr als Hintergrund. Blau und Grau bestimmen das Licht und die Stimmung jedes Bildes."],
-  facts=[("Umfang","54 Bilder"),("Thema","Kulturlandschaft"),("Entstehung","2007 – 2014")],
-  imgs=[], n=6, portrait=False, quote=None, texts=["Amin El Dib: Es hatte ein Mann einen Esel.","Andrea Gnam: So waldig schön!"],
-  book="Under Skies of Blue and Grey. Peperoni Books, Berlin 2015. 64 Seiten. ISBN 978-3-941825-76-5",
-  shows=["2018 · Elisabeth Schneider-Stiftung, Freiburg","2015 · 25books, Berlin"]),
- dict(slug="gelatinesilberlichtkarton", title="GelatineSilberLichtKarton", yr="2002 – 2006", tone="silber",
-  sub="Zerrissene Barytabzüge",
-  intro=["El Dib zerreißt und fragmentiert eigene Barytabzüge von Körperfragmenten und fügt sie neu zusammen. Auf die radikale Zerlegung folgt eine versöhnliche Neuordnung.",
-         "Der Titel nennt die Materialien des Bildes: Gelatine, Silber, Licht und Karton. Die Fotografie wird hier als Objekt sichtbar, das man verletzen und heilen kann."],
-  facts=[("Technik","Silbergelatine auf Barytpapier, zerrissen und montiert"),("Entstehung","2002 – 2006")],
-  imgs=[], n=6, portrait=True, quote=None,
-  texts=["Amin El Dib: GelatineSilberLichtKarton","Isabel Zürcher: Marmor, Gips und Silberkorn","Franziska Schmidt: Die Spaltungen, der Riss …"],
-  book="Some Changes Made. Collection Regard, Berlin 2019",
-  shows=["2019 · Some Changes Made, Collection Regard, Berlin"]),
- dict(slug="schnittblumenbilder", title="SchnittBlumenBilder", yr="1998 – 2000", tone="blume",
-  sub="Stillleben",
-  intro=["Schnittblumen sind schon gestorben, wenn sie am schönsten sind. Die Serie nimmt das klassische Motiv des Blumenstilllebens auf und richtet es auf die Vergänglichkeit aus.",
-         "Die Arbeiten waren unter anderem in Ausstellungen zur zeitgenössischen Blumenfotografie in Berlin, Innsbruck und Tokio zu sehen."],
-  facts=[("Motiv","Schnittblumen"),("Entstehung","1998 – 2000")],
-  imgs=[], n=6, portrait=True, quote=None, texts=["SchnittBlumenBilder (Text auf der bisherigen Website)"], book="Flower Power, 2010; Flora Photographica, Thames & Hudson 2022 (Beteiligung)",
-  shows=["2019 · Some Changes Made, Collection Regard, Berlin","2012 · Beauty, Tokyo Art Museum (Gruppe)","2011 · Blumen – Zeitgenössische Fotografie, Alfred Ehrhardt Stiftung, Berlin (Gruppe)"]),
- dict(slug="inszenierte-bildnisse", title="Inszenierte Bildnisse", yr="1988 – 2002", tone="portraet",
-  sub="Porträts aus Berlin",
-  intro=["Über vierzehn Jahre entstanden in Berlin inszenierte Porträts. Sie zeigen keine Abbilder von Personen, sondern die Auflösung eines festen Menschenbildes.",
-         "Die Serie ist mit 89 Bildern die umfangreichste Werkgruppe und begleitet El Dibs Weg vom Architekturstudium zur Fotografie."],
-  facts=[("Umfang","89 Bilder"),("Ort","Berlin"),("Entstehung","1988 – 2002")],
-  imgs=[], n=6, portrait=True, quote=None, texts=[], book=None,
-  shows=["2015 · Inszenierte Bildnisse, Kommunale Galerie Berlin"]),
- dict(slug="artaud-mappen", title="Artaud Mappen", yr="1988 – 1992", tone="artaud",
-  sub="Silbergelatine",
-  intro=["Die Aufführungen des „Theater Artaud“ in Berlin führten El Dib zu den Schriften Antonin Artauds. Dessen „Theater der Grausamkeit“ stellt Text, Klang, Stimme, Tanz und Gebärde gleichberechtigt nebeneinander.",
-         "Die Mappen sind die fotografische Antwort darauf: Silbergelatineabzüge, in denen Körper und Geste wichtiger sind als die Geschichte."],
-  facts=[("Technik","Silbergelatine"),("Entstehung","1988 – 1992")],
-  imgs=[], n=6, portrait=True,
-  quote=("Grausamkeit ist nicht im Sinne von Sadismus oder Blut zu verstehen.","sinngemäß nach Antonin Artaud, Brief vom 13. September 1932"),
-  texts=["Hermann Wündrich: Glut unter der Kruste","Michael Collins: Fotografie erster Ordnung","Amin El Dib: Von Artaud lernen – oder auch nicht"], book="Artaud Mappen, 2022",
-  shows=["2022/23 · Artaud Mappen, Collection Regard, Berlin","2026 · Artaud. Farben., Antonio Panettas Studio Mitte, Berlin"]),
-]
-MORE = [("Cain","2023 – 2025"),("Ihrer aller Schönheit","2020"),("Hommage für Albert Camus","2019 – 2020"),("Die Technik des Glücks","2017"),("BruchWerke","2017"),("Body and Soul","2014 – 2018"),("Totenbilder","2012 – 2014"),("Sehnsucht im April","2012 – 2013"),("Midan Al Tahrir","2012"),("Hundes Wahl","2011"),("Die Venus von Milo","2010"),("Im Tal der Könige","2009"),("Hundeleben","2008 – 2015"),("Helene auf Tilos","2008 – 2009"),("Ordnung der Steine","2008 – 2009"),("United Tongues","2007"),("Men at Work","2006"),("Zwei Wochen in Kairo","2005 – 2007"),("Fotopapier","2002 – 2006"),("Weekenders","2000 – 2002"),("... empty rooms","1998 – 2003"),("Eine Reise nach Ägypten","1997 – 1998"),("Ansichten meiner Liebsten","1995 – 1997"),("Acht Bilder","1993 – 1995"),("Leben vor dem Tod","1991 – 1992"),("Bilder von Menschen und Tieren","1988 – 2002"),("Rückblick nach Ägypten","1981 – 1984")]
+OLD = "http://www.amineldib.ch"
+def img(path, w=None):
+    return f"https://wsrv.nl/?url={OLD}{path}" + (f"&w={w}" if w else "")
+def foto(name):
+    return f"/fotos2/{name}_byAminElDib.jpg"
 
-def frame(s, i, cls=""):
-    if i < len(s["imgs"]):
-        return f'<img src="{s["imgs"][i]}" alt="{html.escape(s["title"])}, Abbildung {i+1}" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;ph tone-{s["tone"]}&quot;>Bildplatz</div>\'">'
-    return f'<div class="ph tone-{s["tone"]}">Bildplatz · Abbildung folgt</div>'
+T = OLD + "/seiten/texte/"
+TX = {
+ "wuendrich": ("Hermann Wündrich", "2026", "Glut unter der Kruste & Post Scriptum", "Über die Artaud Mappen", T + "text-wuendrich-artaud.htm"),
+ "collins": ("Michael Collins", "2025", "Fotografie erster Ordnung", "Über die Artaud Mappen", T + "text-collins-artaud.htm"),
+ "honnef": ("Klaus Honnef", "2023", "Bilder im Laborversuch", "Über das Werk von Amin El Dib", T + "text-honnef-komplett.htm"),
+ "amin-artaud": ("Amin El Dib", "2023", "Von Artaud lernen – oder auch nicht", "Begleittext zum Katalog „Artaud Mappen“, Collection Regard", T + "text-amin-artaud.htm"),
+ "schmidt-changes": ("Franziska Schmidt", "2019", "Die Spaltungen, der Riss, die Übergänge, der Kern, wo die Zerstörung Dir geschieht", "Einführung zum Katalog „Some Changes Made“, Collection Regard", T + "text-schmidt-changes.htm"),
+ "sachsse-bruch": ("Rolf Sachsse", "2019", "Torsi Addito Tempore – Form, Farbe und Festigkeit in den Bildern von Amin El Dib aus der Basler Skulpturhalle", "Zu Buch und Serie „Von der Brüchigkeit des Seins“", T + "text-sachsse-bruch.htm"),
+ "filser": ("Wolfgang Filser", "2019", "Von Baiae nach Basel und zurück – Oberflächen, Verstrebungen und Kanäle aus Gips", "Über die Geschichte der Gipsreplikationen antiker Skulpturen", OLD + "/seiten/monograf/text-filser-bruch.htm"),
+ "schmidt-body": ("Franziska Schmidt", "2018", "Bildberührungen", "Zum Tableau „Body and Soul“", T + "text-schmidt-body.htm"),
+ "zuercher": ("Isabel Zürcher", "2016", "Marmor, Gips und Silberkorn", "Zur gleichnamigen Ausstellung in der Skulpturhalle Basel", T + "text-zuercher-gslk.htm"),
+ "gnam-skies": ("Andrea Gnam", "2015", "So waldig schön!", "Buchbesprechung „Under Skies of Blue and Grey“, Photonews 9/15", T + "text-gnam-skies.htm"),
+ "amin-skies": ("Amin El Dib", "2015", "Es hatte ein Mann einen Esel.", "Text zum Buch „Under Skies of Blue and Grey“", OLD + "/seiten/monograf/text-amin-skies.htm"),
+ "uslar": ("Rafael von Uslar", "2014", "Totenbilder", "Zur Ausstellung „Zwischenspielraum“, Sammlung Haubrok, Berlin", T + "text-uslar-tot.htm"),
+ "brauchitsch-tot": ("Boris von Brauchitsch", "2014", "Totenbilder", "Zur Serie „Totenbilder“, artificialimage.de", T + "text-brauchitsch-tot.htm"),
+ "sachsse": ("Rolf Sachsse", "2011", "Ein Nachmittag mit Amin El Dib", "Einführung zum Buch „Autonome Bilder“", T + "text-sachsse.htm"),
+ "harder": ("Matthias Harder", "2011", "Amin El Dibs „… empty rooms“-Porträts", "Zur Ausstellung „… empty rooms“ im Photoplatz Bogota", T + "text-harder-empty.htm"),
+ "gnam-egypt": ("Andrea Gnam", "2006", "Die „Platte“ der Erinnerung: Eine Reise nach Ägypten", "Einführung zur Veröffentlichung in transversale.org", T + "text-gnam-egypt.htm"),
+ "amin-gslk": ("Amin El Dib", "2004", "GelatineSilberLichtKarton", "Begleittext", T + "text-amin-gslk.htm"),
+ "moortgat": ("Elisabeth Moortgat", "2002", "SchnittBlumenBilder", "Katalogtext zu „Nach der Natur – Zwischenspiel III“, Berlinische Galerie", T + "text-moortgat.htm"),
+ "kaufhold": ("Enno Kaufhold", "2000", "„Bilder von Menschen und Tieren“ und „SchnittBlumenBilder“", "Einführung zur Ausstellung „biologica“, Fotogalerie Friedrichshain", T + "text-kaufhold.htm"),
+ "amin-egypt": ("Amin El Dib", "1998", "Eine Reise nach Ägypten. 1997", "Begleittext", T + "text-amin-egypt.htm"),
+ "amin-leben": ("Amin El Dib", "1993/96", "Leben vor dem Tod & Nachtrag & Ergänzungen", "Begleittexte", T + "text-amin-leben.htm"),
+ "brudna": ("Denis Brudna", "1993", "Bilder von Menschen und Tieren", "Einführung zur Veröffentlichung in Photonews 6/93", T + "text-brudna.htm"),
+ "aufenanger": ("Jörg Aufenanger", "", "Antonin Artaud in Berlin 1930–31", "Essay", OLD + "/seiten/bildseiten/texte-sinfo/text-aufenanger-artaud.htm"),
+}
+
+def seq(prefix, items, dims):
+    return [(foto(f"{prefix}-{n}"), *dims) for n in items]
+
+SERIES = [
+ dict(slug="dass-ich-so-traurig-bin", title="dass ich so traurig bin", yr="2023 – 2025",
+  intro=["Die jüngste Werkgruppe kehrt an den Anfang zurück. Ausgangsmaterial sind analoge Aufnahmen von Performances des Berliner Theater Artaud aus den Jahren 1988 bis 1991. Mehr als drei Jahrzehnte später hat Amin El Dib sie digital bearbeitet."],
+  data="45 Arbeiten · etwa 99 × 140 cm · Piezo-Pigmentdrucke",
+  imgs=seq("dass", ["01_2202","02_2066","03_2050","04_2173","05_2197","06_3020","07_0507","08_2214","09_2033","10_2189","11_2124","12_2133"], (930,658))
+       + [(foto("dass-13_4015"),930,692)] + seq("dass", ["14_2006","15_2147","16_2035"], (930,658)),
+  texts=[], pubs=[]),
+ dict(slug="von-der-bruechigkeit-des-seins", title="Von der Brüchigkeit des Seins", yr="2014 – 2016",
+  intro=["Drei Jahre lang fotografierte Amin El Dib in der Skulpturhalle Basel Gipsabgüsse antiker Skulpturen. Ihn interessiert weniger die einzelne Figur als ihre Lage im Raum: das Nebeneinander im Depot, die Bruchstelle, die Oberfläche, an der die Zeit gearbeitet hat."],
+  data="38 Einzelbilder und ein Triptychon · 87,5 × 116 cm · Piezo-Pigmentdrucke",
+  imgs=[(foto("bruch-01_IMG1197"),525,700)] + seq("bruch", ["02_IMG1254","03_IMG1421","04_IMG0340","05_IMG1429","06_IMG0184","07_IMG1436","08_IMG0338","09_IMG0888","10_IMG0361","11_IMG0360","12_IMG1516"], (933,700)),
+  extra=(foto("bruch-sinfo"),930,225,"Triptychon"),
+  texts=["sachsse-bruch","honnef","filser","zuercher"],
+  pubs=["Von der Brüchigkeit des Seins. Wasmuth & Zohlen Verlag, Berlin 2019", "Some Changes Made. Collection Regard, Berlin 2019"]),
+ dict(slug="under-skies-of-blue-and-grey", title="Under Skies of Blue and Grey", yr="2007 – 2014",
+  intro=["Über sieben Jahre entstand eine Folge von Landschaftsbildern. Sie zeigen keine unberührte Natur, sondern Kulturlandschaft: Wege, Lichtungen und Orte, an denen der Mensch Spuren hinterlassen hat."],
+  data="54 Bilder · 40 × 50 cm bis 73 × 90 cm · Piezo-Pigmentdrucke",
+  imgs=[(foto("usobag-"+n),w,700) for n,w in [("01_RD0089_06",864),("02_RD0228_11",865),("03_RD0184_07",859),("05_RD0118_10",868),("06_RD0234_01",866),("07_RD0306_01",861),("08_RD0196_07",868),("09_RD0312_12",865),("10_RD0335_07",862),("11_RD0220_07",868)]],
+  texts=["gnam-skies","amin-skies"],
+  pubs=["Under Skies of Blue and Grey. Peperoni Books, Berlin 2015", "Autonome Bilder. Peperoni Books, Berlin 2011"]),
+ dict(slug="gelatinesilberlichtkarton", title="GelatineSilberLichtKarton", yr="2002 – 2006",
+  intro=["Amin El Dib zerreißt eigene Barytabzüge und fotografiert die Fragmente neu. Der Titel nennt, woraus eine Fotografie besteht: Gelatine, Silber, Licht und Karton."],
+  data="30 Bilder · 48 × 48 cm · Silbergelatine",
+  imgs=seq("gslk", ["01_R1255_11","02_R1259_07","03_R1264_03","04_R1265_10","05_R1248_12","06_R1265_09","07_R1245_11","08_R1257_05","09_R1224_05","10_R1260_07"], (700,700)),
+  texts=["honnef","amin-gslk","zuercher"],
+  pubs=["Some Changes Made. Collection Regard, Berlin 2019", "SilberLicht. Ex Pose Verlag, Berlin 2007"]),
+ dict(slug="schnittblumenbilder", title="SchnittBlumenBilder", yr="1998 – 2000",
+  intro=["Fünfzig Stillleben mit Schnittblumen. Die Blumen sind welk, geknickt, im Glas versunken: Bilder über Schönheit und ihr Vergehen."],
+  data="50 Bilder · 47,5 × 47,5 cm · Silbergelatine",
+  imgs=seq("blumen", ["01_R1029_08","02_R0936_10","03_R1027_10","04_R1039_10","05_R1032_12","06_R1033_05","07_R0960_07","08_R0896_03","09_R1009_08","10_R0937_07","11_R0900_09","12_R1008_06"], (700,700)),
+  texts=["kaufhold","moortgat"],
+  pubs=["Flora Photographica. Thames & Hudson, London 2022", "Some Changes Made. Collection Regard, Berlin 2019", "Aufgeblüht und abgelichtet – Blumen in der Fotografie. Galerie Stihl, Waiblingen 2019", "Autonome Bilder. Peperoni Books, Berlin 2011", "Flower Power. DuMont Buchverlag, Köln 2010", "Nach der Natur – Zwischenspiel III. Berlinische Galerie, Berlin 2002"]),
+ dict(slug="inszenierte-bildnisse", title="Inszenierte Bildnisse", yr="1988 – 2002",
+  intro=["Zwischen 1988 und 2002 entstanden in Berlin 89 inszenierte Bildnisse. Es sind keine Porträts im üblichen Sinn: Die Inszenierung löst das feste Bild auf, das man sich von einem Menschen macht."],
+  data="89 Bilder · 48 × 48 cm · Silbergelatine",
+  imgs=seq("insz", ["01_R0238_11","02_R1193-10b","03_R1186-9b2","04_R1079_12","05_R1065_06","06_R0153_03","07_R0595_10","08_R0815_10","09_R0839_10","10_R0499_10","11_R1210_10","12_R1001_05","13_R0544_02","14_R0598_06","15_R0608_05","16_R0878_12"], (700,700)),
+  texts=["honnef"],
+  pubs=["Autonome Bilder. Peperoni Books, Berlin 2011", "Der Alltag, Zeitbuch Nr. 71. Elefanten Press Verlag, 1996"]),
+ dict(slug="artaud-mappen", title="Artaud Mappen", yr="1988 – 1992",
+  intro=["Die Aufführungen des Berliner Theater Artaud führten Amin El Dib Ende der 1980er Jahre zu den Schriften Antonin Artauds. Die Artaud Mappen sind seine fotografische Antwort darauf: Bildfolgen in Silbergelatine."],
+  data="Bildfolgen · Silbergelatine",
+  parts=[
+   ("Im Schiff", "1989 – 1990", "9 Motive · je 40,6 × 30,5 cm", "52rem", "", [(foto(f"at-schiff-{i}"),526,700) for i in range(1,10)]),
+   ("Geld", "1989 – 1991", "3 Motive · je 30,5 × 40,6 cm", "70rem", "20rem", [(foto("at-geld-1"),928,700),(foto("at-geld-2-quer"),928,700),(foto("at-geld-3"),928,700)]),
+   ("Jericho", "1989 – 1992", "7 Motive · je 40,6 × 30,5 cm", "72rem", "", [(foto(f"at-jericho-{i}"),528,700) for i in range(1,8)]),
+   ("Die Reise … am Ende die Macht", "1990 – 1991", "7 Motive · je 40,6 × 30,5 cm", "72rem", "", [(foto(f"at-reise-{i}"),528,700) for i in range(1,8)]),
+  ],
+  texts=["wuendrich","collins","honnef","amin-artaud","aufenanger"],
+  pubs=["Artaud Mappen. Collection Regard, Berlin 2022"]),
+]
+for s in SERIES:
+    s["lead"] = s["imgs"][0] if s.get("imgs") else s["parts"][0][5][0]
+
+MORE = [("Cain","2023 – 2025"),("Ihrer aller Schönheit","2020"),("Hommage für Albert Camus","2019 – 2020"),("Die Technik des Glücks","2017"),("BruchWerke","2017"),("Body and Soul","2014 – 2018"),("Totenbilder","2012 – 2014"),("Sehnsucht im April","2012 – 2013"),("Midan Al Tahrir","2012"),("Hundes Wahl","2011"),("Die Venus von Milo","2010"),("Im Tal der Könige","2009"),("Hundeleben","2008 – 2015"),("Helene auf Tilos","2008 – 2009"),("Ordnung der Steine","2008 – 2009"),("United Tongues","2007"),("Men at Work","2006"),("Zwei Wochen in Kairo","2005 – 2007"),("Fotopapier","2002 – 2006"),("Weekenders","2000 – 2002"),("… empty rooms","1998 – 2003"),("Eine Reise nach Ägypten","1997 – 1998"),("Ansichten meiner Liebsten","1995 – 1997"),("Acht Bilder","1993 – 1995"),("Leben vor dem Tod","1991 – 1992"),("Bilder von Menschen und Tieren","1988 – 2002"),("Rückblick nach Ägypten","1981 – 1984")]
+
+NAV = [("Werk","werk.html"),("Aktuell","aktuell.html"),("Bücher","buecher.html"),("Texte","texte.html"),("Biografie","biografie.html")]
+
+def tag(src, w, h, alt, eager=False, pw=None):
+    return f'<img src="{img(src, pw)}" width="{w}" height="{h}" alt="{e(alt)}"{"" if eager else " loading=lazy"} onload="this.classList.add(\'ok\')">'
 
 def page(title, body, active="", depth=0, desc="Amin El Dib, Fotograf. Werk, Bücher, Texte und Biografie."):
     p = "../" * depth
-    nav = [("Werk","werk.html"),("Aktuell","aktuell.html"),("Bücher","buecher.html"),("Texte","texte.html"),("Biografie","biografie.html")]
-    navh = "".join(f'<a href="{p}{h}"{" aria-current=page" if a==active else ""}>{a}</a>' for a,h in nav)
+    nav = "".join(f'<a href="{p}{h}"{" aria-current=page" if a == active else ""}>{a}</a>' for a, h in NAV)
     return f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>{html.escape(title)}</title><meta name="claude:search" content="Entwurf einer ruhigen, katalogartigen Fotografen-Website auf Deutsch mit Werkindex, sieben Serienseiten, Büchern, Texten und Biografie. Warmes Papierweiß, Serifenschrift, Bildplätze als Platzhalter. Portfolio, Künstlerwebsite."><meta name="description" content="{html.escape(desc)}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{p}style.css"></head><body>
-<header class="head"><div class="head-in"><a class="name" href="{p}index.html">Amin El Dib</a><nav class="nav">{navh}<a class="lang" href="#" title="English version folgt">EN</a></nav></div></header>
+<title>{e(title)}</title><meta name="description" content="{e(desc)}">
+<link rel="stylesheet" href="{p}style.css"><script>document.documentElement.classList.add('js')</script></head><body>
+<header class="head"><a class="name" href="{p}index.html">Amin El Dib</a><nav class="nav">{nav}</nav></header>
 <main>{body}</main>
-<footer class="foot"><div class="foot-in"><span>Amin El Dib · Fotografie · Basel und Berlin</span><span><a href="{p}kontakt.html">Kontakt</a> · <a href="{p}kontakt.html#impressum">Impressum</a> · <a href="{p}kontakt.html#datenschutz">Datenschutz</a></span></div></footer>
-<div class="draft">Entwurf · nicht öffentlich</div>
-<script>const io=new IntersectionObserver(e=>e.forEach(x=>{{if(x.isIntersecting){{x.target.classList.add('in');io.unobserve(x.target)}}}}),{{threshold:.12}});document.querySelectorAll('.fade').forEach(el=>io.observe(el));</script>
+<footer class="foot"><span>Amin El Dib · Fotografie</span><span><a href="{p}kontakt.html">Kontakt</a> &nbsp;·&nbsp; <a href="{OLD}/seiten/impressum.htm">Impressum</a></span></footer>
+<script>document.querySelectorAll('img').forEach(i=>{{if(i.complete&&i.naturalWidth)i.classList.add('ok')}})</script>
 </body></html>"""
 
-def index_list(depth=0):
-    p = "../"*depth
-    li = ""
-    for s in SERIES:
-        li += f'<li><a href="{p}werk/{s["slug"]}.html"><span class="yr">{s["yr"]}</span><span class="t">{html.escape(s["title"])}<small>{html.escape(s["sub"])}</small></span><span class="thumb">{frame(s,0)}</span></a></li>'
-    return f'<ol class="index">{li}</ol>'
+def textlist(keys, depth=1):
+    out = ""
+    for k in keys:
+        a, y, t, c, u = TX[k]
+        out += f'<li>{e(a)}: <a class="lnk" href="{u}"><em>{e(t)}</em></a></li>'
+    return out
 
-# Start
-start = f"""
-<section class="hero fade"><figure>{frame(SERIES[0],0)}</figure>
-<figcaption class="cap">aus der Serie <em>dass ich so traurig bin</em>, 2023 – 2025</figcaption></section>
-<section class="lede fade"><p>Fotografien über das Brüchige: des Materials, des Bildes, des Menschen. Seit 1988.</p></section>
-<section class="news fade"><p class="sc mute">Aktuell</p><p><a href="aktuell.html">Echt Foto! Fotografie zwischen Papier und Pixel · Museum für Fotografie, Berlin · bis 18. April 2027</a></p></section>
-<section class="section fade"><h2>Werk</h2>{index_list()}</section>
-"""
-open(OUT+"/index.html","w").write(page("Amin El Dib · Fotografie", start))
+# ---------- Start
+idx = "".join(f'<li><a href="werk/{s["slug"]}.html" data-i="{i}"{" class=on" if i == 0 else ""}><span class="t">{e(s["title"])}</span><span class="y">{s["yr"]}</span></a></li>' for i, s in enumerate(SERIES))
+stage = "".join(f'<a href="werk/{s["slug"]}.html" data-i="{i}"{" class=on" if i == 0 else ""}>{tag(*s["lead"], s["title"], eager=True)}</a>' for i, s in enumerate(SERIES))
+home = f"""<div class="home"><ol class="idx">{idx}</ol><div class="stage">{stage}</div></div>
+<p class="now">Aktuell: <a class="lnk" href="aktuell.html">Echt Foto! Fotografie zwischen Papier und Pixel</a>, Museum für Fotografie, Berlin, bis 18. April 2027</p>
+<script>{{const L=[...document.querySelectorAll('.idx a')],S=[...document.querySelectorAll('.stage a')];const show=i=>{{L.forEach((a,k)=>a.classList.toggle('on',k==i));S.forEach((a,k)=>a.classList.toggle('on',k==i))}};L.forEach((a,i)=>{{a.addEventListener('mouseenter',()=>show(i));a.addEventListener('focus',()=>show(i))}})}}</script>"""
+open(OUT + "/index.html", "w").write(page("Amin El Dib · Fotografie", home))
 
-# Werk
-more = "".join(f'<li><span>{t}</span><span class="mute">{y}</span></li>' for t,y in MORE)
-werk = f"""<section class="page"><h1>Werk</h1>{index_list()}</section>
-<section class="section"><h2>Im Entstehen</h2><ul class="more"><li><span>Berliner Momente (Arbeitstitel)</span><span class="mute">2018 – heute</span></li></ul></section>
-<section class="section"><h2>Weitere Arbeiten</h2><ul class="more">{more}</ul></section>"""
-open(OUT+"/werk.html","w").write(page("Werk · Amin El Dib", werk, "Werk"))
+# ---------- Werk
+cards = "".join(f'<a class="card" href="werk/{s["slug"]}.html"><div class="box">{tag(*s["lead"], s["title"])}</div><h2>{e(s["title"])}</h2><p>{s["yr"]}</p></a>' for s in SERIES)
+more = "".join(f"<li><span>{e(t)}</span><span>{y}</span></li>" for t, y in MORE)
+werk = f"""<div class="title"><h1>Werk</h1></div><div class="grid">{cards}</div>
+<section class="blk"><h2>Im Entstehen</h2><ul class="cols"><li><span>Berliner Momente (Arbeitstitel)</span><span>2018 – heute</span></li></ul></section>
+<section class="blk"><h2>Weitere Arbeiten</h2><ul class="cols">{more}</ul></section>"""
+open(OUT + "/werk.html", "w").write(page("Werk · Amin El Dib", werk, "Werk"))
 
-# Serien
+# ---------- Serien
 for k, s in enumerate(SERIES):
-    facts = "".join(f"<div><dt>{a}</dt><dd>{b}</dd></div>" for a,b in s["facts"])
-    intro = "".join(f"<p>{html.escape(x)}</p>" for x in s["intro"])
-    plates = ""
-    for i in range(s["n"]):
-        cls = "frame portrait" if (s["portrait"] and i%2==0) else "frame"
-        plates += f'<figure class="plate fade"><div class="{cls}">{frame(s,i)}</div><figcaption class="cap{" narrow" if "portrait" in cls else ""}"><span><em>{html.escape(s["title"])}</em> {i+1:02d}</span><span>{s["facts"][0][1] if s["facts"][0][0]=="Technik" else "Titel, Jahr, Technik, Format"}</span></figcaption></figure>'
-    q = ""
-    if s["quote"]:
-        q = f'<section class="prose fade"><h2>Stimmen</h2><blockquote>„{html.escape(s["quote"][0])}“</blockquote><p class="mute">{html.escape(s["quote"][1])}</p></section>'
-    texts = "".join(f'<li><a href="../texte.html">{html.escape(t)}</a></li>' for t in s["texts"]) or '<li class="mute">Text folgt</li>'
-    shows = "".join(f"<li>{html.escape(x)}</li>" for x in s["shows"])
-    book = html.escape(s["book"]) if s["book"] else '<span class="mute">—</span>'
-    prev = SERIES[k-1] if k>0 else None; nxt = SERIES[k+1] if k+1 < len(SERIES) else None
-    pager = '<div class="pager">' + (f'<a href="{prev["slug"]}.html"><span>Neuere Serie</span>{html.escape(prev["title"])}</a>' if prev else '<span></span>') + (f'<a href="{nxt["slug"]}.html" style="text-align:right"><span>Frühere Serie</span>{html.escape(nxt["title"])}</a>' if nxt else '<span></span>') + '</div>'
-    body = f"""<section class="series-head fade"><div><h1>{html.escape(s["title"])}</h1><span class="yr">{s["yr"]}</span></div>
-<div class="intro">{intro}<dl class="facts">{facts}</dl></div></section>
-{plates}{q}
-<section class="side fade"><div><h2>Ausstellungen</h2><ul>{shows}</ul></div><div><h2>Publikation</h2><ul><li>{book}</li></ul></div><div><h2>Texte</h2><ul>{texts}</ul></div>
-<div class="ask"><a class="btn" href="../kontakt.html">Anfrage zu dieser Serie</a></div></section>{pager}"""
-    open(f'{OUT}/werk/{s["slug"]}.html',"w").write(page(f'{s["title"]} · Amin El Dib', body, "Werk", 1, desc=f'{s["title"]} ({s["yr"]}), Werkserie von Amin El Dib.'))
+    body = f'<div class="title"><h1>{e(s["title"])}</h1><p class="yr">{s["yr"]}</p></div>'
+    body += '<div class="intro">' + "".join(f"<p>{e(x)}</p>" for x in s["intro"]) + f'</div><p class="data">{e(s["data"])}</p>'
+    if s.get("imgs"):
+        n = len(s["imgs"])
+        body += '<div class="seq">' + "".join(f'<figure>{tag(src, w, h, f"{s["title"]}, Bild {i+1}", eager=(i == 0))}<figcaption>{i+1} / {n}</figcaption></figure>' for i, (src, w, h) in enumerate(s["imgs"]))
+        if s.get("extra"):
+            src, w, h, cap = s["extra"]
+            body += f'<figure>{tag(src, w, h, s["title"] + ", " + cap)}<figcaption>{cap}</figcaption></figure>'
+        body += "</div>"
+    for name, yr, dat, mw, iw, items in s.get("parts", []):
+        style = f"max-width:{mw}" + (f";--iw:{iw}" if iw else "")
+        body += f'<div class="part"><h2>{e(name)}</h2><p>{yr} · {e(dat)}</p></div><div class="tab{" wide" if iw else ""}" style="{style}">'
+        body += "".join(f'<figure>{tag(src, w, h, f"{name}, Motiv {i+1}")}</figure>' for i, (src, w, h) in enumerate(items)) + "</div>"
+    app = ""
+    if s["texts"]:
+        app += f'<div><h2>Texte</h2><ul>{textlist(s["texts"])}</ul></div>'
+    if s["pubs"]:
+        app += '<div><h2>Publikationen</h2><ul>' + "".join(f"<li>{e(p)}</li>" for p in s["pubs"]) + "</ul></div>"
+    if app:
+        body += f'<section class="app">{app}</section>'
+    prev = SERIES[k-1] if k > 0 else None
+    nxt = SERIES[k+1] if k + 1 < len(SERIES) else None
+    body += '<nav class="pager">' + (f'<a href="{prev["slug"]}.html"><small>{prev["yr"]}</small>{e(prev["title"])}</a>' if prev else "") + (f'<a href="{nxt["slug"]}.html"><small>{nxt["yr"]}</small>{e(nxt["title"])}</a>' if nxt else "") + "</nav>"
+    open(f'{OUT}/werk/{s["slug"]}.html', "w").write(page(f'{s["title"]} · Amin El Dib', body, "Werk", 1, desc=f'{s["title"]} ({s["yr"]}), Werkgruppe von Amin El Dib.'))
 
-# Aktuell
-akt = """<section class="page"><h1>Aktuell</h1><ul class="rows">
-<li><span class="y">bis 18.4.2027</span><span><em>Echt Foto! Fotografie zwischen Papier und Pixel</em><br>Museum für Fotografie, Staatliche Museen zu Berlin, Jebensstraße 2. Gruppenausstellung, 4. Dezember 2026 bis 18. April 2027</span></li>
-<li><span class="y">Mai 2027</span><span><em>Berliner Grün</em><br>Atelier Kirchner, Grunewaldstraße 15, Berlin. Eröffnung Anfang Mai, bis Ende Juni 2027</span></li>
-<li><span class="y">2026</span><span><em>Artaud. Farben. »dass ich so traurig bin«</em><br>Studio Berlin Mitte (Antonio Panetta), Wöhlertstraße 9. 17. September bis 11. Oktober 2026</span></li>
-</ul><h2 class="sc mute" style="margin:4rem 0 1rem;font-weight:400">Neue Publikationen</h2><ul class="rows">
-<li><span class="y">2023</span><span><em>Corps à corps – Histoire(s) de la photographie</em>, Éditions du Centre Pompidou, Paris</span></li>
-<li><span class="y">2022</span><span><em>Artaud Mappen</em>, Collection Regard, Berlin. Herausgeber Marc Barbey</span></li>
-<li><span class="y">2022</span><span><em>Flora Photographica</em>, William A. Ewing und Danaé Panchaud, Thames &amp; Hudson, London</span></li>
-</ul></section>"""
-open(OUT+"/aktuell.html","w").write(page("Aktuell · Amin El Dib", akt, "Aktuell"))
+# ---------- Aktuell
+akt = """<div class="title"><h1>Aktuell</h1></div><div class="page">
+<h2>Ausstellungen</h2><ul class="rows">
+<li><span>bis 18. April 2027</span><span><em>Echt Foto! Fotografie zwischen Papier und Pixel</em><br>Museum für Fotografie, Staatliche Museen zu Berlin, Jebensstraße 2, 10623 Berlin<br><span class="m">Gruppenausstellung, seit 4. Dezember 2026. Dienstag bis Sonntag 11–19 Uhr, Donnerstag bis 20 Uhr</span></span></li>
+<li><span>Mai – Juni 2027</span><span><em>Berliner Grün</em><br>Atelier Kirchner, Grunewaldstraße 15, 10823 Berlin<br><span class="m">Fotografien von Amin El Dib. Eröffnung Anfang Mai 2027</span></span></li>
+</ul>
+<h2>Zuletzt</h2><ul class="rows">
+<li><span>Herbst 2026</span><span><em>Artaud. Farben. dass ich so traurig bin</em><br>Studio Berlin Mitte, Wöhlertstraße 9, 10115 Berlin<br><span class="m">17. September bis 11. Oktober 2026</span></span></li>
+</ul>
+<h2>Publikationen</h2><ul class="rows">
+<li><span>2023</span><span><em>Corps à corps – Histoire(s) de la photographie</em><br>Éditions du Centre Pompidou, Paris. ISBN 978-2-84426-957-7</span></li>
+<li><span>2022</span><span><em>Artaud Mappen</em><br>Herausgeber Marc Barbey. Collection Regard, Berlin</span></li>
+<li><span>2022</span><span><em>Flora Photographica</em><br>William A. Ewing und Danaé Panchaud. Thames &amp; Hudson, London. ISBN 978-0-500-02458-4</span></li>
+</ul></div>"""
+open(OUT + "/aktuell.html", "w").write(page("Aktuell · Amin El Dib", akt, "Aktuell"))
 
-# Bücher
-BOOKS=[("Artaud Mappen","2022","Collection Regard, Berlin · Text Amin El Dib","artaud"),("Von der Brüchigkeit des Seins","2019","Wasmuth & Zohlen · 34 × 35 cm, 88 S. · Texte Rolf Sachsse, Wolfgang Filser · Shortlist Deutscher Fotobuchpreis 2020/21","gips"),("Some Changes Made","2019","Collection Regard · Text Franziska Schmidt","silber"),("Jaques – Mehr als ein Blick","2017","","portraet"),("Under Skies of Blue and Grey","2015","Peperoni Books · 28,5 × 30,5 cm, 64 S. · Gestaltung Hannes Wanderer","himmel"),("Autonome Bilder","2011","Peperoni Books · 168 S. · Herausgeber Rolf Sachsse","silber"),("Flower Power","2010","","blume"),("Silberlicht","2007","","silber"),("Eine Reise nach Ägypten","2002","","gips")]
-bk = "".join(f'<article class="book fade"><div class="cover"><div class="ph tone-{t}">Cover</div></div><h3>{html.escape(n)}</h3><p>{y}{" · "+html.escape(d) if d else ""}</p></article>' for n,y,d,t in BOOKS)
-open(OUT+"/buecher.html","w").write(page("Bücher · Amin El Dib", f'<section class="page"><h1>Bücher</h1><div class="books">{bk}</div></section>', "Bücher"))
+# ---------- Bücher
+M = OLD + "/material/"
+BOOKS = [
+ ("Bücher", [
+  ("Von der Brüchigkeit des Seins", "cover_Bruch.jpg", 300, 292, "Wasmuth & Zohlen Verlag, Berlin 2019", "34 × 35 cm, 88 Seiten. Herausgeber Rolf Sachsse. Texte von Rolf Sachsse und Wolfgang Filser. Gestaltung Richard Reisen. ISBN 978-3-8030-3405-2", "Shortlist des Deutschen Fotobuchpreises 2020/21, Rubrik „Konzeptionell-künstlerischer Fotobildband“", None),
+  ("Under Skies of Blue and Grey", "cover_USoBaG.png", 300, 280, "Peperoni Books, Berlin 2015", "28,5 × 30,5 cm, 64 Seiten. Text Amin El Dib. Gestaltung Hannes Wanderer. ISBN 978-3-941825-76-5", None, None),
+  ("Autonome Bilder", "cover_AB.jpg", 300, 363, "Peperoni Books, Berlin 2011", "30 × 25 cm, 168 Seiten. Fotografien seit 1988. Herausgeber und Text Rolf Sachsse. Gestaltung Hannes Wanderer. ISBN 978-3-941825-22-2", None, None),
+  ("SilberLicht", "cover_SL.png", 300, 256, "Ex Pose Verlag, Berlin 2007", "22,5 × 25,5 cm, 44 Seiten. Herausgeber Hansgerd Lambers. Gestaltung Kai-Olaf Hesse", "Beim „Fotofrühling“ des Kasseler Fotoforums nominiert als eines der wichtigsten und besten Fotobücher 2007/2008", None),
+  ("Eine Reise nach Ägypten. 1997", "cover_ET.png", 300, 372, "Edition 365 – Ex Pose Verlag, Berlin 2002", "22 × 18 cm, 32 Seiten. Herausgeber Hansgerd Lambers. Gestaltung Kai-Olaf Hesse. ISBN 3-925935-46-0", None, M + "AminElDib_EineReisenachAegypten-1997.pdf"),
+ ]),
+ ("Kataloge", [
+  ("Artaud Mappen", "cover_Artaud-rand.jpg", 300, 362, "Collection Regard, Berlin 2022", "27 × 22 cm, 84 Seiten. Herausgeber Marc Barbey. Texte Susanne Husemann und Amin El Dib. Gestaltung Andreas Koch", "Katalog zu den Ausstellungen „Artaud Mappen“ und „Folders, Cracks and Papers“", M + "AminElDib_Artaud-Mappen.pdf"),
+  ("Some Changes Made", "cover_SomeChanges-rand.jpg", 300, 362, "Collection Regard, Berlin 2019", "27 × 22 cm, 52 Seiten. Herausgeber Marc Barbey. Text Franziska Schmidt. Gestaltung Andreas Koch", "Katalog zur gleichnamigen Ausstellung", M + "AminElDib_SomeChangesMade.pdf"),
+ ]),
+]
+bk = ""
+for head, items in BOOKS:
+    bk += f"<h2>{head}</h2><div class=\"books\">"
+    for t, c, w, h, pub, det, note, pdf in items:
+        bk += f'<article class="book">{tag("/material/" + c, w, h, "Umschlag " + t)}<div><h3>{e(t)}</h3><p>{e(pub)}</p><p class="m">{e(det)}</p>' + (f"<p>{e(note)}</p>" if note else "") + (f'<p><a class="lnk" href="{pdf}">Als PDF ansehen</a></p>' if pdf else "") + "</div></article>"
+    bk += "</div>"
+open(OUT + "/buecher.html", "w").write(page("Bücher · Amin El Dib", f'<div class="title"><h1>Bücher</h1></div><div class="page">{bk}</div>', "Bücher"))
 
-# Texte
-TX=[("Hermann Wündrich, 2026","Glut unter der Kruste & Post Scriptum","Über die Artaud Mappen"),("Michael Collins, 2025","Fotografie erster Ordnung","Über die Artaud Mappen"),("Klaus Honnef, 2023","Bilder im Laborversuch","Über das Werk"),("Amin El Dib, 2023","Von Artaud lernen – oder auch nicht","Katalog Artaud Mappen"),("Franziska Schmidt, 2019","Die Spaltungen, der Riss, die Übergänge …","Katalog Some Changes Made"),("Rolf Sachsse, 2019","Torsi Addito Tempore","Von der Brüchigkeit des Seins"),("Wolfgang Filser, 2019","Von Baiae nach Basel und zurück","Von der Brüchigkeit des Seins"),("Isabel Zürcher, 2016","Marmor, Gips und Silberkorn","GelatineSilberLichtKarton und Von der Brüchigkeit des Seins"),("Andrea Gnam, 2015","So waldig schön!","Under Skies of Blue and Grey, Photonews 9/15"),("Rolf Sachsse, 2011","Ein Nachmittag mit Amin El Dib","Autonome Bilder")]
-tx = "".join(f'<li><span class="y">{html.escape(a)}</span><span><em>{html.escape(t)}</em><br><span class="mute">{html.escape(r)}</span></span></li>' for a,t,r in TX)
-open(OUT+"/texte.html","w").write(page("Texte · Amin El Dib", f'<section class="page"><h1>Texte</h1><ul class="rows">{tx}</ul><p class="mute" style="margin-top:2rem">Auswahl. Rund zwanzig Texte werden mit vollem Wortlaut aus der bisherigen Website übernommen und bei der jeweiligen Serie verlinkt.</p></section>', "Texte"))
+# ---------- Texte
+order = ["wuendrich","collins","honnef","amin-artaud","schmidt-changes","sachsse-bruch","filser","schmidt-body","zuercher","gnam-skies","amin-skies","uslar","brauchitsch-tot","sachsse","harder","gnam-egypt","amin-gslk","moortgat","kaufhold","amin-egypt","amin-leben","brudna"]
+tx = "".join(f'<li><span>{TX[k][1]}</span><span>{e(TX[k][0])}<br><a class="lnk" href="{TX[k][4]}"><em>{e(TX[k][2])}</em></a><br><span class="m">{e(TX[k][3])}</span></span></li>' for k in order)
+open(OUT + "/texte.html", "w").write(page("Texte · Amin El Dib", f'<div class="title"><h1>Texte</h1><p class="yr">Alle Rechte für die Texte liegen bei den Autorinnen und Autoren.</p></div><div class="page"><ul class="rows">{tx}</ul></div>', "Texte"))
 
-# Biografie
-SOLO=[("2026","Artaud. Farben. »dass ich so traurig bin«, Antonio Panettas Studio Mitte, Berlin"),("2022/23","Artaud Mappen, Collection Regard, Berlin"),("2019","Some Changes Made, Collection Regard, Berlin"),("2019","Body and Soul, Haus am Kleistpark, Berlin"),("2018","Under Skies of Blue and Grey, Elisabeth Schneider-Stiftung, Freiburg"),("2016","Marmor, Gips und Silberkorn, Skulpturhalle Basel"),("2015","Under Skies of Blue and Grey, 25books, Berlin"),("2015","Inszenierte Bildnisse, Kommunale Galerie Berlin"),("2013","Vertraute Fremde, Städtische Galerie Stapflehus, Weil am Rhein"),("2012","Sekunde durch Hirn, BrotfabrikGalerie, Berlin"),("2011","Konstruktion Dekonstruktion, Galerie im Fotomuseum Hirsmüller, Emmendingen"),("2007","SilberLicht, Raab Galerie, Berlin")]
-GROUP=[("2023","Au revoir Berlin, Collection Regard, Berlin"),("2021","Rencontres de la Photographie, Arles"),("2019","Mur(s) / Mauer(n), FOTOHAUS ParisBerlin, Arles"),("2015","NATURZEICHENZEICHNEN, Alfred Ehrhardt Stiftung, Berlin"),("2014","Museum Folkwang, Essen"),("2012","Beauty, Tokyo Art Museum"),("2011","Blumen – Zeitgenössische Fotografie, Alfred Ehrhardt Stiftung, Berlin"),("2004","Within And Beyond the Wall, Harbourfront Centre, Toronto")]
-COLL=["Berlinische Galerie","Museum Folkwang, Fotografische Sammlung","Kunstbibliothek der Staatlichen Museen zu Berlin","Deutsches Historisches Museum","Stiftung Stadtmuseum Berlin","Stiftung Moritzburg Halle","Deutsche Fotografische Akademie","Elisabeth-Schneider-Stiftung Freiburg","Collection Regard, Berlin","Collection Marin Karmitz, Paris","Stiftung F.C. Gundlach, Hamburg"]
-rows=lambda L:"".join(f'<li><span class="y">{y}</span><span>{html.escape(t)}</span></li>' for y,t in L)
-bio=f"""<section class="page"><h1>Biografie</h1><div class="two"><div>
-<p>Amin El Dib wurde 1961 in Kairo geboren und wuchs ab 1966 in Duisburg auf. Er studierte Architektur an der Technischen Universität Berlin und arbeitet seit Anfang der 1990er Jahre als künstlerischer Fotograf. Er ist Gründungsmitglied des Berliner Kunstvereins empty room e.V. und seit 2001 Mitglied der Deutschen Fotografischen Akademie. Seit 2003 lebt und arbeitet er bei Basel.</p>
-<h2>Sammlungen</h2><ul class="rows">{"".join(f"<li><span class='y'>—</span><span>{c}</span></li>" for c in COLL)}</ul>
-<p style="margin-top:2rem"><a class="btn" href="#">Vita als PDF</a></p></div>
-<div><h2 style="margin-top:0">Einzelausstellungen (Auswahl)</h2><ul class="rows">{rows(SOLO)}</ul>
-<h2>Gruppenausstellungen (Auswahl)</h2><ul class="rows">{rows(GROUP)}</ul></div></div></section>"""
-open(OUT+"/biografie.html","w").write(page("Biografie · Amin El Dib", bio, "Biografie"))
+# ---------- Biografie
+BIO = [("1961","geboren in Kairo, Ägypten"),("1966","Umzug nach Duisburg"),("1983","Studienbeginn an der Technischen Universität Berlin"),("1990","Abschluss als Diplom-Ingenieur der Architektur"),("2001","Mitglied der Deutschen Fotografischen Akademie"),("2003","Umzug in die Schweiz, lebt und arbeitet bei Basel")]
+COLL = ["Berlinische Galerie, Landesmuseum für Moderne Kunst, Fotografie und Architektur","Fotografische Sammlung, Museum Folkwang, Essen","Staatliche Museen zu Berlin, Kunstbibliothek, Museum für Fotografie","Kunstmuseum Moritzburg, Kulturstiftung Sachsen-Anhalt, Halle (Saale)","Deutsche Fotografische Akademie","Deutsches Historisches Museum, Berlin","Stiftung Stadtmuseum Berlin","Elisabeth Schneider-Stiftung, Freiburg i. Br.","Collection Regard, Berlin","Sammlung Felix Ackermann, Basel","Collection Marin Karmitz, Paris","Stiftung F.C. Gundlach, Hamburg","sowie weitere private Sammlungen"]
+SOLO = [("2026","Studio Berlin Mitte, Berlin"),("2022","Collection Regard, Berlin"),("2022","FotoHaus ParisBerlin und Collection Regard, Fondation Manuel Rivera-Ortiz, Rencontres de la Photographie, Arles"),("2019","Haus am Kleistpark, Berlin"),("2019","Collection Regard, Berlin"),("2018","Elisabeth Schneider-Stiftung, Freiburg i. Br."),("2017","11m2, Berlin"),("2016","Skulpturhalle Basel"),("2015","Kommunale Galerie Berlin"),("2015","25books / Peperoni Books, Berlin"),("2013","Städtische Galerie Stapflehus, Weil am Rhein"),("2012","BrotfabrikGalerie, Berlin"),("2011","Fotomuseum Hirsmüller, Emmendingen"),("2011","Artificial Image, Berlin"),("2011","Photoplatz Bogota, Berlin"),("2007","Raab Galerie, Berlin"),("2003","Cubus Kunsthalle, Duisburg"),("2002","Gezira Art Center, Kairo"),("2002","Goethe-Institute Kairo und Alexandria"),("2002","Raab Galerie, Berlin"),("2000","Fotogalerie Friedrichshain, Berlin"),("1996","Kunstverein Neustadt am Rübenberge"),("1995","Fotogalerie in der Fabrik Heeder, Krefeld"),("1995","National Center of Art (Akhnaton Galleries), Kairo"),("1994","Grauwert Galerie und Fabrik Fotoforum, Hamburg"),("1993","New York University, Deutsches Haus, New York"),("1992","Weekend Gallery, Berlin")]
+GROUP = [("2026","Echt Foto! Fotografie zwischen Papier und Pixel, Museum für Fotografie, Berlin"),("2026","Freunde – Przyjaźń, Verein Berliner Künstler, Berlin"),("2025","Radikal, OFF-Foto – Festival für künstlerische Fotografie, Mannheim"),("2023","Corps à corps – Histoire(s) de la photographie, Centre Pompidou, Paris"),("2023","Tiere! Von lammfromm bis fuchsteufelswild, Kunstmuseum Moritzburg, Halle (Saale)"),("2023","Tilt/Shift – Experiment als Normalzustand, Deutsche Fotografische Akademie, Darmstadt"),("2019","1000 Wirklichkeiten – 100 Jahre Deutsche Fotografische Akademie, Haus der Photographie, Deichtorhallen Hamburg"),("2019","aufgeblüht und abgelichtet – Blumen in der Fotografie, Galerie Stihl, Waiblingen"),("2015","Naturzeichenzeichnen, Alfred Ehrhardt Stiftung, Berlin"),("2014","Ende eines Zeitalters – Künstlerische Praktiken und Techniken analoger Fotografie, Museum Folkwang, Essen"),("2014","Wild – Tiere in der zeitgenössischen Fotografie, Alfred Ehrhardt Stiftung, Berlin"),("2013","Begegnung der Bilder – 25 Jahre Sammlung Photographie, Kunstmuseum Moritzburg, Halle (Saale)"),("2012","FlowerPower, Tokyo Art Museum, Tokio"),("2011","Blumen – Zeitgenössische Fotografie, Alfred Ehrhardt Stiftung, Berlin")]
+rows = lambda L: "".join(f"<li><span>{y}</span><span>{e(t)}</span></li>" for y, t in L)
+bio = f"""<div class="title"><h1>Biografie</h1></div><div class="page"><div class="two"><div>
+<h2>Leben</h2><ul class="rows">{rows(BIO)}</ul>
+<h2>Sammlungen</h2><ul>{"".join(f'<li style="padding:.3rem 0">{e(c)}</li>' for c in COLL)}</ul>
+</div><div>
+<h2>Einzelausstellungen (Auswahl)</h2><ul class="rows">{rows(SOLO)}</ul>
+<h2>Ausstellungsbeteiligungen (Auswahl)</h2><ul class="rows">{rows(GROUP)}</ul>
+</div></div></div>"""
+open(OUT + "/biografie.html", "w").write(page("Biografie · Amin El Dib", bio, "Biografie"))
 
-kon="""<section class="page"><h1>Kontakt</h1><div class="two"><div><p>Anfragen zu Ausstellungen, Leihgaben, Publikationen und Arbeiten richten Sie bitte an das Atelier oder an die Galerie.</p>
-<h2>Atelier</h2><p>Amin El Dib<br>bei Basel<br>page@amineldib.ch</p>
-<h2>Galerie</h2><p>Collection Regard<br>Steinstraße 12, 10119 Berlin</p></div>
-<div><h2 id="impressum" style="margin-top:0">Impressum</h2><p class="mute">Angaben folgen.</p><h2 id="datenschutz">Datenschutz</h2><p class="mute">Angaben folgen. Diese Seite setzt keine Cookies.</p></div></div></section>"""
-open(OUT+"/kontakt.html","w").write(page("Kontakt · Amin El Dib", kon))
-open(OUT+"/robots.txt","w").write("User-agent: *\nDisallow: /\n")
-print(sorted(os.listdir(OUT)), os.listdir(OUT+"/werk"))
+# ---------- Kontakt
+kon = f"""<div class="title"><h1>Kontakt</h1></div><div class="page"><div class="center">
+<p>Anfragen zu Ausstellungen, Leihgaben, Publikationen und einzelnen Arbeiten:</p>
+<p>Amin El Dib<br>page [at] amineldib.ch</p>
+</div></div>"""
+open(OUT + "/kontakt.html", "w").write(page("Kontakt · Amin El Dib", kon))
+open(OUT + "/robots.txt", "w").write("User-agent: *\nDisallow: /\n")
+print("ok", len(SERIES))
