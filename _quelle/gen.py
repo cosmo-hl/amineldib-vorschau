@@ -114,7 +114,7 @@ def page(title, body, active="", depth=0, desc="Amin El Dib, Fotograf. Werk, Bü
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="stylesheet" href="{p}style.css?v=4"><script>document.documentElement.classList.add('js')</script></head><body>
+<link rel="stylesheet" href="{p}style.css?v=5"><script>document.documentElement.classList.add('js')</script></head><body>
 <header class="head"><a class="name" href="{p}index.html">Amin El Dib</a><nav class="nav">{nav}</nav></header>
 <main>{body}</main>
 <footer class="foot"><span>Amin El Dib · Fotografie</span><span><a href="{p}kontakt.html">Kontakt</a> &nbsp;·&nbsp; <a href="{OLD}/seiten/impressum.htm">Impressum</a></span></footer>
@@ -132,7 +132,7 @@ def textlist(keys, depth=1):
 idx = "".join(f'<li><a href="werk/{s["slug"]}.html" data-i="{i}"{" class=on" if i == 0 else ""}><span class="t">{e(s["title"])}</span><span class="y">{s["yr"]}</span></a></li>' for i, s in enumerate(SERIES))
 stage = "".join(f'<a href="werk/{s["slug"]}.html" data-i="{i}"{" class=on" if i == 0 else ""}>{tag(*s["lead"], s["title"], eager=True)}</a>' for i, s in enumerate(SERIES))
 home = f"""<div class="home"><ol class="idx">{idx}</ol><div class="stage">{stage}</div></div>
-<p class="now">Aktuell: <a class="lnk" href="aktuell.html">Echt Foto! Fotografie zwischen Papier und Pixel</a>, Museum für Fotografie, Berlin, bis 18. April 2027</p>
+<p class="now"><b>Aktuell</b><a class="lnk" href="aktuell.html"><em>Echt Foto! Fotografie zwischen Papier und Pixel</em></a><br>Museum für Fotografie, Berlin, bis 18. April 2027</p>
 <script>{{const L=[...document.querySelectorAll('.idx a')],S=[...document.querySelectorAll('.stage a')];const show=i=>{{L.forEach((a,k)=>a.classList.toggle('on',k==i));S.forEach((a,k)=>a.classList.toggle('on',k==i))}};L.forEach((a,i)=>{{a.addEventListener('mouseenter',()=>show(i));a.addEventListener('focus',()=>show(i))}})}}</script>"""
 open(OUT + "/index.html", "w").write(page("Amin El Dib · Fotografie", home))
 
