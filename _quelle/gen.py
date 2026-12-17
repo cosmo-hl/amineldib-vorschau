@@ -13,6 +13,8 @@ shutil.copy(os.path.join(HERE, "style.css"), OUT + "/style.css")
 
 OLD = "http://www.amineldib.ch"
 def img(path, w=None):
+    if os.environ.get("TEST"):
+        return "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' width='W' height='H'%3E%3Crect width='100%25' height='100%25' fill='%23c9c8c3'/%3E%3C/svg%3E"
     return f"https://wsrv.nl/?url={OLD}{path}" + (f"&w={w}" if w else "")
 def foto(name):
     return f"/fotos2/{name}_byAminElDib.jpg"
@@ -89,10 +91,10 @@ SERIES = [
   intro=["Die Aufführungen des Berliner Theater Artaud führten Amin El Dib Ende der 1980er Jahre zu den Schriften Antonin Artauds. Die Artaud Mappen sind seine fotografische Antwort darauf: Bildfolgen in Silbergelatine."],
   data="Bildfolgen · Silbergelatine",
   parts=[
-   ("Im Schiff", "1989 – 1990", "9 Motive · je 40,6 × 30,5 cm", "52rem", "", [(foto(f"at-schiff-{i}"),526,700) for i in range(1,10)]),
-   ("Geld", "1989 – 1991", "3 Motive · je 30,5 × 40,6 cm", "70rem", "20rem", [(foto("at-geld-1"),928,700),(foto("at-geld-2-quer"),928,700),(foto("at-geld-3"),928,700)]),
-   ("Jericho", "1989 – 1992", "7 Motive · je 40,6 × 30,5 cm", "72rem", "", [(foto(f"at-jericho-{i}"),528,700) for i in range(1,8)]),
-   ("Die Reise … am Ende die Macht", "1990 – 1991", "7 Motive · je 40,6 × 30,5 cm", "72rem", "", [(foto(f"at-reise-{i}"),528,700) for i in range(1,8)]),
+   ("Im Schiff", "1989 – 1990", "9 Motive · je 40,6 × 30,5 cm", 3, "13rem", [(foto(f"at-schiff-{i}"),526,700) for i in range(1,10)]),
+   ("Geld", "1989 – 1991", "3 Motive · je 30,5 × 40,6 cm", 3, "17.5rem", [(foto("at-geld-1"),928,700),(foto("at-geld-2-quer"),928,700),(foto("at-geld-3"),928,700)]),
+   ("Jericho", "1989 – 1992", "7 Motive · je 40,6 × 30,5 cm", 4, "13rem", [(foto(f"at-jericho-{i}"),528,700) for i in range(1,8)]),
+   ("Die Reise … am Ende die Macht", "1990 – 1991", "7 Motive · je 40,6 × 30,5 cm", 4, "13rem", [(foto(f"at-reise-{i}"),528,700) for i in range(1,8)]),
   ],
   texts=["wuendrich","collins","honnef","amin-artaud","aufenanger"],
   pubs=["Artaud Mappen. Collection Regard, Berlin 2022"]),
@@ -102,22 +104,28 @@ for s in SERIES:
 
 MORE = [("Cain","2023 – 2025"),("Ihrer aller Schönheit","2020"),("Hommage für Albert Camus","2019 – 2020"),("Die Technik des Glücks","2017"),("BruchWerke","2017"),("Body and Soul","2014 – 2018"),("Totenbilder","2012 – 2014"),("Sehnsucht im April","2012 – 2013"),("Midan Al Tahrir","2012"),("Hundes Wahl","2011"),("Die Venus von Milo","2010"),("Im Tal der Könige","2009"),("Hundeleben","2008 – 2015"),("Helene auf Tilos","2008 – 2009"),("Ordnung der Steine","2008 – 2009"),("United Tongues","2007"),("Men at Work","2006"),("Zwei Wochen in Kairo","2005 – 2007"),("Fotopapier","2002 – 2006"),("Weekenders","2000 – 2002"),("… empty rooms","1998 – 2003"),("Eine Reise nach Ägypten","1997 – 1998"),("Ansichten meiner Liebsten","1995 – 1997"),("Acht Bilder","1993 – 1995"),("Leben vor dem Tod","1991 – 1992"),("Bilder von Menschen und Tieren","1988 – 2002"),("Rückblick nach Ägypten","1981 – 1984")]
 
-NAV = [("Werk","werk.html"),("Aktuell","aktuell.html"),("Bücher","buecher.html"),("Texte","texte.html"),("Biografie","biografie.html")]
+NAV = [("Werkverzeichnis","werk.html"),("Aktuell","aktuell.html"),("Bücher","buecher.html"),("Texte","texte.html"),("Biografie","biografie.html")]
 
 def tag(src, w, h, alt, eager=False, pw=None):
-    return f'<img src="{img(src, pw)}" width="{w}" height="{h}" alt="{e(alt)}"{"" if eager else " loading=lazy"} onload="this.classList.add(\'ok\')">'
+    u = img(src, pw).replace("'W'", f"'{w}'").replace("'H'", f"'{h}'")
+    return f'<img src="{u}" width="{w}" height="{h}" alt="{e(alt)}"{"" if eager else " loading=lazy"} onload="this.classList.add(\'ok\')">'
 
-def page(title, body, active="", depth=0, desc="Amin El Dib, Fotograf. Werk, Bücher, Texte und Biografie."):
+NOW = '<p class="now"><b>Derzeit zu sehen</b><a href="{p}aktuell.html"><em>Echt Foto! Fotografie zwischen Papier und Pixel</em></a><br>Museum für Fotografie, Berlin<br>bis 18. April 2027</p>'
+
+def page(title, body, active="", depth=0, desc="Amin El Dib, Fotograf. Werk, Bücher, Texte und Biografie.", cur="", home=False):
     p = "../" * depth
     nav = "".join(f'<a href="{p}{h}"{" aria-current=page" if a == active else ""}>{a}</a>' for a, h in NAV)
+    works = "".join(f'<li><a href="{p}werk/{s["slug"]}.html" data-i="{i}"{" aria-current=page" if s["slug"] == cur else ""}><span class="t">{e(s["title"])}</span><span class="y">{s["yr"]}</span></a></li>' for i, s in enumerate(SERIES))
     return f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="stylesheet" href="{p}style.css?v=5"><script>document.documentElement.classList.add('js')</script></head><body>
-<header class="head"><a class="name" href="{p}index.html">Amin El Dib</a><nav class="nav">{nav}</nav></header>
+<link rel="stylesheet" href="{p}style.css?v=6"><script>document.documentElement.classList.add('js')</script></head><body{" class=home" if home else ""}>
+<aside class="side"><a class="name" href="{p}index.html">Amin El Dib<span class="sub">Fotografie</span></a>
+<ol class="works">{works}</ol>
+<nav class="nav">{nav}</nav>
+<div class="bot">{NOW.format(p=p) if home else ""}<p class="fine"><a href="{p}kontakt.html"{" aria-current=page" if active == "Kontakt" else ""}>Kontakt</a> &nbsp;·&nbsp; <a href="{OLD}/seiten/impressum.htm">Impressum</a></p></div></aside>
 <main>{body}</main>
-<footer class="foot"><span>Amin El Dib · Fotografie</span><span><a href="{p}kontakt.html">Kontakt</a> &nbsp;·&nbsp; <a href="{OLD}/seiten/impressum.htm">Impressum</a></span></footer>
 <script>document.querySelectorAll('img').forEach(i=>{{if(i.complete&&i.naturalWidth)i.classList.add('ok')}})</script>
 </body></html>"""
 
@@ -129,20 +137,29 @@ def textlist(keys, depth=1):
     return out
 
 # ---------- Start
-idx = "".join(f'<li><a href="werk/{s["slug"]}.html" data-i="{i}"{" class=on" if i == 0 else ""}><span class="t">{e(s["title"])}</span><span class="y">{s["yr"]}</span></a></li>' for i, s in enumerate(SERIES))
-stage = "".join(f'<a href="werk/{s["slug"]}.html" data-i="{i}"{" class=on" if i == 0 else ""}>{tag(*s["lead"], s["title"], eager=True)}</a>' for i, s in enumerate(SERIES))
-home = f"""<div class="home"><ol class="idx">{idx}</ol><div class="stage">{stage}</div></div>
-<p class="now"><b>Aktuell</b><a class="lnk" href="aktuell.html"><em>Echt Foto! Fotografie zwischen Papier und Pixel</em></a><br>Museum für Fotografie, Berlin, bis 18. April 2027</p>
-<script>{{const L=[...document.querySelectorAll('.idx a')],S=[...document.querySelectorAll('.stage a')];const show=i=>{{L.forEach((a,k)=>a.classList.toggle('on',k==i));S.forEach((a,k)=>a.classList.toggle('on',k==i))}};L.forEach((a,i)=>{{a.addEventListener('mouseenter',()=>show(i));a.addEventListener('focus',()=>show(i))}})}}</script>"""
-open(OUT + "/index.html", "w").write(page("Amin El Dib · Fotografie", home))
+stage = "".join(f'<a href="werk/{s["slug"]}.html" data-i="{i}"{" class=on" if i == 0 else ""}>{tag(*s["lead"], s["title"], eager=True)}<span>{e(s["title"])}, {s["yr"]}</span></a>' for i, s in enumerate(SERIES))
+home = f"""<div class="stage">{stage}</div>
+<script>{{const L=[...document.querySelectorAll('.works a')],S=[...document.querySelectorAll('.stage a')];let n=0,t;
+const show=i=>{{n=i;L.forEach((a,k)=>a.classList.toggle('on',k==i));S.forEach((a,k)=>a.classList.toggle('on',k==i))}};
+const run=()=>{{clearInterval(t);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)t=setInterval(()=>show((n+1)%S.length),7000)}};
+L.forEach((a,i)=>{{a.addEventListener('mouseenter',()=>{{show(i);run()}});a.addEventListener('focus',()=>{{show(i);run()}})}});show(0);run()}}</script>"""
+open(OUT + "/index.html", "w").write(page("Amin El Dib · Fotografie", home, home=True))
 
 # ---------- Werk
 cards = "".join(f'<a class="card" href="werk/{s["slug"]}.html"><div class="box">{tag(*s["lead"], s["title"])}</div><h2>{e(s["title"])}</h2><p>{s["yr"]}</p></a>' for s in SERIES)
 more = "".join(f"<li><span>{e(t)}</span><span>{y}</span></li>" for t, y in MORE)
+THEMES = [
+ ("Vergänglichkeit", ["schnittblumenbilder","von-der-bruechigkeit-des-seins"], ["Totenbilder","Leben vor dem Tod"]),
+ ("Verletzlichkeit", ["gelatinesilberlichtkarton","dass-ich-so-traurig-bin","artaud-mappen"], ["Body and Soul"]),
+ ("Identität", ["inszenierte-bildnisse"], ["Eine Reise nach Ägypten","Rückblick nach Ägypten","… empty rooms"]),
+]
+BY = {s["slug"]: s for s in SERIES}
+themes = "".join(f'<div><h3>{e(t)}</h3><ul>' + "".join(f'<li><a class="lnk" href="werk/{k}.html">{e(BY[k]["title"])}</a></li>' for k in ks) + "".join(f"<li>{e(x)}</li>" for x in xs) + "</ul></div>" for t, ks, xs in THEMES)
 werk = f"""<div class="title"><h1>Werk</h1></div><div class="grid">{cards}</div>
+<section class="blk"><h2>Drei Themen</h2><div class="themes">{themes}</div></section>
 <section class="blk"><h2>Im Entstehen</h2><ul class="cols"><li><span>Berliner Momente (Arbeitstitel)</span><span>2018 – heute</span></li></ul></section>
 <section class="blk"><h2>Weitere Arbeiten</h2><ul class="cols">{more}</ul></section>"""
-open(OUT + "/werk.html", "w").write(page("Werk · Amin El Dib", werk, "Werk"))
+open(OUT + "/werk.html", "w").write(page("Werk · Amin El Dib", werk, "Werkverzeichnis"))
 
 # ---------- Serien
 for k, s in enumerate(SERIES):
@@ -155,9 +172,8 @@ for k, s in enumerate(SERIES):
             src, w, h, cap = s["extra"]
             body += f'<figure>{tag(src, w, h, s["title"] + ", " + cap)}<figcaption>{cap}</figcaption></figure>'
         body += "</div>"
-    for name, yr, dat, mw, iw, items in s.get("parts", []):
-        style = f"max-width:{mw}" + (f";--iw:{iw}" if iw else "")
-        body += f'<div class="part"><h2>{e(name)}</h2><p>{yr} · {e(dat)}</p></div><div class="tab{" wide" if iw else ""}" style="{style}">'
+    for name, yr, dat, n, iw, items in s.get("parts", []):
+        body += f'<div class="part"><h2>{e(name)}</h2><p>{yr} · {e(dat)}</p></div><div class="tab{" wide" if len(items) == 3 else ""}" style="--n:{n};--iw:{iw}">'
         body += "".join(f'<figure>{tag(src, w, h, f"{name}, Motiv {i+1}")}</figure>' for i, (src, w, h) in enumerate(items)) + "</div>"
     app = ""
     if s["texts"]:
@@ -169,7 +185,7 @@ for k, s in enumerate(SERIES):
     prev = SERIES[k-1] if k > 0 else None
     nxt = SERIES[k+1] if k + 1 < len(SERIES) else None
     body += '<nav class="pager">' + (f'<a href="{prev["slug"]}.html"><small>{prev["yr"]}</small>{e(prev["title"])}</a>' if prev else "") + (f'<a href="{nxt["slug"]}.html"><small>{nxt["yr"]}</small>{e(nxt["title"])}</a>' if nxt else "") + "</nav>"
-    open(f'{OUT}/werk/{s["slug"]}.html', "w").write(page(f'{s["title"]} · Amin El Dib', body, "Werk", 1, desc=f'{s["title"]} ({s["yr"]}), Werkgruppe von Amin El Dib.'))
+    open(f'{OUT}/werk/{s["slug"]}.html', "w").write(page(f'{s["title"]} · Amin El Dib', body, "", 1, desc=f'{s["title"]} ({s["yr"]}), Werkgruppe von Amin El Dib.', cur=s["slug"]))
 
 # ---------- Aktuell
 akt = """<div class="title"><h1>Aktuell</h1></div><div class="page">
@@ -235,6 +251,6 @@ kon = f"""<div class="title"><h1>Kontakt</h1></div><div class="page"><div class=
 <p>Anfragen zu Ausstellungen, Leihgaben, Publikationen und einzelnen Arbeiten:</p>
 <p>Amin El Dib<br>page [at] amineldib.ch</p>
 </div></div>"""
-open(OUT + "/kontakt.html", "w").write(page("Kontakt · Amin El Dib", kon))
+open(OUT + "/kontakt.html", "w").write(page("Kontakt · Amin El Dib", kon, "Kontakt"))
 open(OUT + "/robots.txt", "w").write("User-agent: *\nDisallow: /\n")
 print("ok", len(SERIES))
