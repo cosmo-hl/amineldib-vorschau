@@ -114,7 +114,7 @@ def page(title, body, active="", depth=0, desc="Amin El Dib, Fotograf. Werk, Bü
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
-<link rel="stylesheet" href="{p}style.css?v=3"><script>document.documentElement.classList.add('js')</script></head><body>
+<link rel="stylesheet" href="{p}style.css?v=4"><script>document.documentElement.classList.add('js')</script></head><body>
 <header class="head"><a class="name" href="{p}index.html">Amin El Dib</a><nav class="nav">{nav}</nav></header>
 <main>{body}</main>
 <footer class="foot"><span>Amin El Dib · Fotografie</span><span><a href="{p}kontakt.html">Kontakt</a> &nbsp;·&nbsp; <a href="{OLD}/seiten/impressum.htm">Impressum</a></span></footer>
