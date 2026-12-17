@@ -1,7 +1,8 @@
 import os, shutil, html
-OUT = "/home/user/site"
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.dirname(HERE)
 os.makedirs(OUT + "/werk", exist_ok=True)
-shutil.copy("style.css", OUT + "/style.css")
+shutil.copy(os.path.join(HERE, "style.css"), OUT + "/style.css")
 
 DOCK = "https://dock-basel.ch/images/archiv/amineldib/_archivAusleiheTransform/"
 SERIES = [
