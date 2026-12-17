@@ -80,7 +80,7 @@ def page(title, body, active="", depth=0, desc="Amin El Dib, Fotograf. Werk, Bü
     return f"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
+<title>{html.escape(title)}</title><meta name="claude:search" content="Entwurf einer ruhigen, katalogartigen Fotografen-Website auf Deutsch mit Werkindex, sieben Serienseiten, Büchern, Texten und Biografie. Warmes Papierweiß, Serifenschrift, Bildplätze als Platzhalter. Portfolio, Künstlerwebsite."><meta name="description" content="{html.escape(desc)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{p}style.css"></head><body>
